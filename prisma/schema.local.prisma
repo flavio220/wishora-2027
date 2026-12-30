@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("LOCAL_DATABASE_URL")
+}
+
+model Wish {
+  id              String    @id @default(cuid())
+  slug            String    @unique
+  manageTokenHash String    @unique
+  senderName      String
+  recipientName   String
+  message         String
+  templateId      String
+  plan            String    @default("FREE")
+  revealAt        DateTime?
+  createdAt       DateTime  @default(now())
+  expiresAt       DateTime?
+  views           Int       @default(0)
+  payments        Payment[]
+  @@index([createdAt])
+  @@index([expiresAt])
+}
+
+model Payment {
+  id                String   @id @default(cuid())
+  wishId            String
+  wish              Wish     @relation(fields: [wishId], references: [id], onDelete: Cascade)
+  amount            Int
+  currency          String   @default("XOF")
+  method            String
+  plan              String   @default("EMOTION")
+  status            String   @default("PENDING")
+  provider          String
+  providerReference String?  @unique
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  @@index([wishId, status])
+}
